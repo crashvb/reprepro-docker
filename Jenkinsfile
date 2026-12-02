@@ -35,8 +35,16 @@ pipeline {
 		stage("deploy") {
 			steps {
 				script {
-					docker.withRegistry("https://index.docker.io/v1/", "dockerhub-token") {
-						tag_prefix = ("${env.DOCKER_TAG}" != "latest") ? "${env.DOCKER_TAG}-" : ""
+					if (!env.DOCKER_REGISTRY_PRIVATE?.trim() || !env.DOCKER_REGISTRY_PUBLIC?.trim()) {
+						error("Configure DOCKER_REGISTRY_PRIVATE and DOCKER_REGISTRY_PUBLIC in Jenkins.")
+					}
+					tag_prefix = ("${env.DOCKER_TAG}" != "latest") ? "${env.DOCKER_TAG}-" : ""
+					docker.withRegistry(env.DOCKER_REGISTRY_PRIVATE, "docker-registry-token") {
+						instance.push("${tag_prefix}${tag_commit}")
+						instance.push("${tag_prefix}${tag_date}")
+						instance.push("${env.DOCKER_TAG}")
+					}
+					docker.withRegistry(env.DOCKER_REGISTRY_PUBLIC, "dockerhub-token") {
 						instance.push("${tag_prefix}${tag_commit}")
 						instance.push("${tag_prefix}${tag_date}")
 						instance.push("${env.DOCKER_TAG}")
