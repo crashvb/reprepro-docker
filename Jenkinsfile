@@ -15,13 +15,16 @@ pipeline {
 			returnStdout: true
 		).trim()
 	}
+	options {
+		disableConcurrentBuilds()
+	}
 	stages {
 		stage("build") {
 			steps {
 				script {
 					dockerfile = ("${env.DOCKER_TAG}" != "latest") ? "${env.DOCKER_TAG}/" : "."
 					instance = docker.build(
-						"${env.DOCKER_IMAGE_NAME}:${env.BUILD_ID}",
+						"${env.DOCKER_IMAGE_NAME}:${env.DOCKER_TAG}-${env.BUILD_ID}",
 						"--build-arg=org_opencontainers_image_created=${env.tag_date} \
 						--build-arg=org_opencontainers_image_revision=${env.tag_commit} \
 						--force-rm=true \
