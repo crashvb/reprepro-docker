@@ -2,7 +2,7 @@
 
 SHELL=/bin/bash
 
-.PHONY: default includedeb includedeb-debug list-debs list-keys processincoming processincoming-debug sign purge purge-incoming
+.PHONY: default includedeb includedeb-debug list-debs list-keys processincoming processincoming-debug purge purge-incoming
 
 default: purge includedeb
 
@@ -25,9 +25,6 @@ processincoming:
 
 processincoming-debug:
 	exec >/dev/tty 2>/dev/tty </dev/tty && GPGME_DEBUG reprepro -V processincoming default
-
-sign:
-	dpkg-sig --sign archive $(REPREPRO_BASE_DIR)/incoming/*.deb
 
 purge:
 	rm --force --recursive $(REPREPRO_BASE_DIR)/{db,dists,pool} $(REPREPRO_BASE_DIR)/{logs,tmp}/*

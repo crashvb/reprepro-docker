@@ -14,7 +14,7 @@ LABEL \
 	org.opencontainers.image.url="https://github.com/crashvb/reprepro-docker"
 
 # Install packages, download files ...
-RUN docker-apt dpkg-sig make nginx-extras openssh-server reprepro xz-utils
+RUN docker-apt make nginx-extras openssh-server reprepro xz-utils
 
 # Configure: nginx
 COPY default.nginx /etc/nginx/sites-available/default
