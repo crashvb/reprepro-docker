@@ -2,9 +2,11 @@
 
 set -e -o pipefail
 
+: "${EP_RUN:?}" "${REPREPRO_HOME:?}"
+
 # Configure: gnupg
 if [[ ! -e "${EP_RUN}" ]] ; then
-	log "Configuring $(basename "${0}") for first run ..."
+	logger_info "Configuring $(basename "${0}") for first run ..."
 
 	# Read distribution defaults early ...
 	while IFS='=' read -r key value ; do
@@ -16,11 +18,11 @@ if [[ ! -e "${EP_RUN}" ]] ; then
 
 	export GNUPGHOME="${REPREPRO_HOME}/.gnupg"
 
-	log "Applying ownership and permissions ..."
+	logger_info "Applying ownership and permissions ..."
 	find "${GNUPGHOME}" \( \! -user reprepro -o \! -group reprepro \) -exec chown reprepro:reprepro {} \;
 	chmod 0700 "${GNUPGHOME}"
 
-	log "Available GPG keys:"
+	logger_info "Available GPG keys:"
 	su --command="gpg --list-keys" --login reprepro
 fi
 

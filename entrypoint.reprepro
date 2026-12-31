@@ -2,6 +2,8 @@
 
 set -e -o pipefail
 
+: "${EP_RUN:?}" "${REPREPRO_BASE_DIR:?}" "${REPREPRO_HOME:?}"
+
 function getConfig
 {
         grep "^${1}" "${REPREPRO_BASE_DIR}/conf/distributions" | awk '{print $2}'
@@ -9,7 +11,7 @@ function getConfig
 
 # Configure: reprepro
 if [[ ! -e "${EP_RUN}" ]] ; then
-	log "Configuring $(basename "${0}") for first run ..."
+	logger_info "Configuring $(basename "${0}") for first run ..."
 
 	export GNUPGHOME="${REPREPRO_HOME}/.gnupg"
 
@@ -20,23 +22,23 @@ if [[ ! -e "${EP_RUN}" ]] ; then
 		render_template "/usr/local/share/reprepro/${i}" "${REPREPRO_BASE_DIR}/conf/${i}"
 	done
 
-	log "Writing repository.asc ..."
+	logger_info "Writing repository.asc ..."
 	gpg --armor --export --output="${REPREPRO_BASE_DIR}/repository.asc" --yes
 
-	log "Writing repository.list ..."
+	logger_info "Writing repository.list ..."
 	cat <<-EOF > "${REPREPRO_BASE_DIR}/repository.list"
 		deb https://${REPREPRO_URL}/ ${REPREPRO_CODENAME} ${REPREPRO_COMPONENTS}
 		deb-src https://${REPREPRO_URL}/ ${REPREPRO_CODENAME} ${REPREPRO_COMPONENTS}
 	EOF
 
-	log "Creating overrides ..."
+	logger_info "Creating overrides ..."
 	for i in DebOverride DscOverride UDebOverride
 	do
-		log "   ${i}"
+		logger_info "   ${i}"
 		touch "${REPREPRO_BASE_DIR}/conf/$(getConfig "${i}")"
 	done
 
-	log "Applying ownership and permissions ..."
+	logger_info "Applying ownership and permissions ..."
 	find "${REPREPRO_BASE_DIR}" \( \! -user reprepro -o \! -group reprepro \) -exec chown reprepro:reprepro {} \;
 	find "${REPREPRO_BASE_DIR}/incoming" \( \! -user reprepro -o \! -group contrib \) -exec chown reprepro:contrib {} \;
 	chmod 0775 "${REPREPRO_BASE_DIR}/incoming"
